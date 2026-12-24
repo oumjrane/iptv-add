@@ -25,3 +25,4 @@ var r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',bo
 if(!r.ok)throw 0;$('msg').textContent='أُرسل ✓ تأكد من ظهوره على التلفاز.';$('f').reset();$('type').onchange()}
 catch(err){$('msg').textContent='تعذر الإرسال، تحقق من الإنترنت وأعد المحاولة.'}};
 </script></body></html>
+
