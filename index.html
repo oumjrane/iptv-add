@@ -1,0 +1,27 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إضافة اشتراك</title><style>
+body{font-family:sans-serif;background:#0a1017;color:#eef;max-width:420px;margin:auto;padding:18px}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #456;background:#17324b;color:#fff;font-size:16px}
+input,select{direction:ltr}button{background:#1f6f4a}[hidden]{display:none}</style></head><body>
+<h2>إضافة اشتراك إلى التلفاز</h2>
+<form id="f"><input id="name" placeholder="اسم الاشتراك" dir="rtl" required>
+<select id="type"><option value="xtream">Xtream (خادم + مستخدم + كلمة سر)</option><option value="m3u">رابط M3U</option></select>
+<input id="url" type="url" placeholder="http://server:port" required>
+<div id="xt"><input id="user" placeholder="username" autocapitalize="off" required><input id="pass" placeholder="password" autocapitalize="off" required></div>
+<button>إرسال إلى التلفاز</button></form><p id="msg"></p>
+<script>
+var $=function(i){return document.getElementById(i)};
+var h=location.hash.slice(1).split('.'),topic=h[0],key=h[1];
+function un(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})}
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+if(!topic||!key){$('f').hidden=true;$('msg').textContent='افتح هذه الصفحة بمسح رمز QR الظاهر على التلفاز.'}
+$('type').onchange=function(){var x=this.value==='xtream';$('xt').hidden=!x;$('user').required=$('pass').required=x;$('url').placeholder=x?'http://server:port':'http://.../list.m3u'};
+$('f').onsubmit=async function(e){e.preventDefault();$('msg').textContent='جارٍ الإرسال…';
+try{var x=$('type').value==='xtream',d={t:Date.now(),type:$('type').value,name:$('name').value.trim(),url:$('url').value.trim()};
+if(x){d.user=$('user').value.trim();d.pass=$('pass').value.trim()}
+var k=await crypto.subtle.importKey('raw',un(key),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+var c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(d)));
+var r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',body:b64(iv)+'.'+b64(c)});
+if(!r.ok)throw 0;$('msg').textContent='أُرسل ✓ تأكد من ظهوره على التلفاز.';$('f').reset();$('type').onchange()}
+catch(err){$('msg').textContent='تعذر الإرسال، تحقق من الإنترنت وأعد المحاولة.'}};
+</script></body></html>
